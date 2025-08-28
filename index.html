@@ -1,0 +1,2286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Projeto: Quem Somos Nós? Um Retrato Estatístico da Nossa Escola - Autodeclaração</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <style>
+        /* Estilos anteriores mantidos */
+        :root {
+            --primary: #451352;
+            --secondary: #6a1b9a;
+            --accent: #9c27b0;
+            --light: #f3e5f5;
+            --dark: #1a237e;
+            --text: #212121;
+            --background: #f5f5f5;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            position: relative;
+            min-height: 200px;
+        }
+        
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .title-container {
+            flex: 1;
+            text-align: left;
+            padding-right: 20px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .image-container {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+        }
+        
+        .roosevelt-img {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease;
+        }
+        
+        .roosevelt-img:hover {
+            transform: scale(1.05);
+        }
+        
+        .logo-placeholder {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-weight: bold;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            border: 4px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+            font-size: 0.9rem;
+            padding: 10px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .card-title {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            border-bottom: 2px solid var(--light);
+            padding-bottom: 0.5rem;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        select, input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 1rem;
+        }
+        
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        
+        button:hover {
+            background: var(--secondary);
+        }
+        
+        .btn-clear {
+            background: #d32f2f;
+            margin-left: 1rem;
+        }
+        
+        .btn-clear:hover {
+            background: #b71c1c;
+        }
+        
+        .btn-admin {
+            background: #ff9800;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 100;
+        }
+        
+        .btn-admin:hover {
+            background: #f57c00;
+        }
+        
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 2rem;
+        }
+        
+        .summary-box {
+            background: var(--light);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+        }
+        
+        .summary-box h3 {
+            color: var(--primary);
+            margin-bottom: 0.5rem;
+        }
+        
+        .class-selector {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+        
+        .class-btn {
+            background: var(--light);
+            color: var(--text);
+            border: 1px solid #ddd;
+            padding: 0.4rem 0.8rem;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            white-space: nowrap;
+        }
+        
+        .class-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+        
+        .instructions {
+            background-color: #f3aca6;
+            border-left: 4px solid #2196f3;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+        }
+        
+        .instructions h3 {
+            color: #1565c0;
+            margin-bottom: 0.5rem;
+        }
+        
+        .level-title {
+            font-weight: bold;
+            margin-top: 1rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 0.3rem;
+        }
+        
+        .empty-data {
+            text-align: center;
+            padding: 2rem;
+            color: #757575;
+            font-style: italic;
+        }
+        
+        .admin-panel {
+            background-color: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 1rem;
+            margin: 1.5rem 0;
+            border-radius: 4px;
+            display: none;
+        }
+        
+        .admin-panel h3 {
+            color: #e65100;
+            margin-bottom: 0.5rem;
+        }
+        
+        .additional-charts {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        
+        .additional-chart-container {
+            position: relative;
+            height: 250px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 2rem;
+            background: var(--dark);
+            color: white;
+            margin-top: 2rem;
+        }
+        
+        /* Novos estilos para a tabela de dados */
+        .data-table-container {
+            margin-top: 2rem;
+            overflow-x: auto;
+        }
+        
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+        
+        .data-table th {
+            background-color: var(--primary);
+            color: white;
+            padding: 0.75rem;
+            text-align: left;
+        }
+        
+        .data-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .data-table tr:nth-child(even) {
+            background-color: #f9f9f9;
+        }
+        
+        .data-table tr:hover {
+            background-color: #f1f1f1;
+        }
+        
+        .data-table .percentage {
+            color: #757575;
+            font-size: 0.9rem;
+        }
+        
+        .table-section {
+            margin-bottom: 2.5rem;
+        }
+        
+        .table-section h3 {
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--light);
+        }
+        
+        .toggle-table {
+            background-color: var(--secondary);
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+        
+        .toggle-table:hover {
+            background-color: var(--primary);
+        }
+        
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .title-container {
+                text-align: center;
+                padding-right: 0;
+                margin-bottom: 1.5rem;
+            }
+            
+            .image-container {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 1rem auto;
+                order: -1;
+            }
+            
+            .roosevelt-img {
+                width: 100px;
+                height: 100px;
+            }
+            
+            .logo-placeholder {
+                width: 100px;
+                height: 100px;
+                font-size: 0.8rem;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .class-selector {
+                flex-direction: column;
+            }
+            
+            .class-btn {
+                width: 100%;
+            }
+            
+            .btn-admin {
+                bottom: 10px;
+                right: 10px;
+                padding: 0.5rem 1rem;
+                font-size: 0.9rem;
+            }
+            
+            .additional-charts {
+                grid-template-columns: 1fr;
+            }
+            
+            .data-table {
+                font-size: 0.85rem;
+            }
+            
+            .data-table th, 
+            .data-table td {
+                padding: 0.5rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            header {
+                padding: 1.5rem 1rem;
+            }
+            
+            h1 {
+                font-size: 1.8rem;
+            }
+            
+            .roosevelt-img {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .logo-placeholder {
+                width: 80px;
+                height: 80px;
+                font-size: 0.7rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="title-container">
+                <h1>Projeto: Quem Somos Nós?</h1>
+                <h1> Um Retrato Estatístico da Nossa Escola</h1
+            >
+                
+                <h2></h2>
+
+                <br><br> <!-- Pula duas linhas -->
+                <p class="subtitle"> Trabalho de Análise Estatística  - 2025</p>
+                <p>E.E. Presidente Roosevelt </p>
+                <p> Turma: 3°B  </p>
+                <p>Professor orientador: Jéssica Queiroz</p>
+            </div>
+            
+            <div class="image-container">
+                <img src="img/roosevelt.jpg" alt="Presidente Roosevelt" class="roosevelt-img"
+                     onerror="this.style.display='none'; this.parentElement.innerHTML='<div class=\'logo-placeholder\'>E.E.<br>Roosevelt</div>';">
+            </div>
+        </div>
+    </header>
+    
+    <div class="container">
+        <div class="instructions">
+            <h3>Como usar este projeto</h3>
+            <p>1. Preencha o formulário de auto declaração abaixo.</p>
+            <p>2. Os dados são armazenados localmente em total anonimato.</p>
+            <p>3. A declaração é pessoal, intransferível e não haverá qualquer tipo de verificação ou julgamento.</p>
+            <p>4. Após enviar, visualize os dados estatísticos no painel abaixo.</p>
+            <p>5. Use os botões para filtrar por turma ou ver todos os dados.</p>
+            
+        </div>
+        
+        <button id="admin-toggle" class="btn-admin">Acesso Admin</button>
+        
+        <div id="admin-panel" class="admin-panel">
+            <h3>Painel de Administração</h3>
+            <p>Esta área é restrita para administradores. Use com cuidado.</p>
+            <button id="clear-data" class="btn-clear">Zerar Todos os Dados</button>
+            <p><small>Esta ação não pode be ser desfeita. Todos os registros serão perdidos.</small></p>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title">Autodeclaração: Étnico-Racial, Social e Econômica</h2>
+            <form id="declaration-form">
+                <div class="form-group">
+                    <label for="student-class">Turma</label>
+                    <select id="student-class" required>
+                        <option value="">Selecione sua turma</option>
+                        
+                        <option value="6A">6º Ano A</option>
+                        <option value="6B">6º Ano B</option>
+                        <option value="6C">6º Ano C</option>
+                        
+                        <option value="7A">7º Ano A</option>
+                        <option value="7B">7º Ano B</option>
+                        
+                        <option value="8A">8º Ano A</option>
+                        <option value="8B">8º Ano B</option>
+                        
+                        <option value="9A">9º Ano A</option>
+                        <option value="9B">9º Ano B</option>
+                        
+                        <option value="1A">1ª Série EM A</option>
+                        <option value="1B">1ª Série EM B</option>
+                        <option value="1C">1ª Série EM C</option>
+                        
+                        <option value="2A">2ª Série EM A</option>
+                        <option value="2B">2ª Série EM B</option>
+                        <option value="2C">2ª Série EM C</option>
+                        <option value="2D">2ª Série EM D</option>
+                        
+                        <option value="3A">3ª Série EM A</option>
+                        <option value="3B">3ª Série EM B</option>
+                        <option value="3C">3ª Série EM C</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Como você se autodeclara?</label>
+                    <select id="ethnicity" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="Branco">Branco(a)</option>
+                        <option value="Preto">Preto(a)</option>
+                        <option value="Pardo">Pardo(a)</option>
+                        <option value="Amarelo">Amarelo(a) (de origem oriental)</option>
+                        <option value="Indigena">Indígena</option>
+                        <option value="Outro">Prefiro não declarar / Outro</option>
+                    </select>
+                </div>
+                
+                <!-- NOVOS CAMPOS ADICIONADOS -->
+                <div class="form-group">
+                    <label for="age">Quantos anos você tem?</label>
+                    <select id="age" required>
+                        <option value="">Selecione sua idade</option>
+                        <option value="10-12">10 a 12 anos</option>
+                        <option value="13-15">13 a 15 anos</option>
+                        <option value="16-18">16 a 18 anos</option>
+                        <option value="19+">19 anos ou mais</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="family-income">Renda Familiar:</label>
+                    <select id="family-income" required>
+                        <option value="">Selecione a faixa de renda</option>
+                        <option value="Ate1SM">Até 1 salário mínimo</option>
+                        <option value="1a2SM">De 1 a 2 salários mínimos</option>
+                        <option value="2a3SM">De 2 a 3 salários mínimos</option>
+                        <option value="3a5SM">De 3 a 5 salários mínimos</option>
+                        <option value="Acima5SM">Acima de 5 salários mínimos</option>
+                        <option value="NaoInformar">Prefiro não responder</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="household-members">Quantas pessoas residem na sua residência?</label>
+                    <select id="household-members" required>
+                        <option value="">Selecione a quantidade</option>
+                        <option value="1">1 pessoa</option>
+                        <option value="2">2 pessoas</option>
+                        <option value="3">3 pessoas</option>
+                        <option value="4">4 pessoas</option>
+                        <option value="5ouMais">5 ou mais pessoas</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="basic-sanitation">Sua residência tem saneamento básico?</label>
+                    <select id="basic-sanitation" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="Completo">Sim, tem saneamento básico completo</option>
+                        <option value="Parcial">Parcial (falta algum serviço)</option>
+                        <option value="NaoTem">Não tem saneamento básico</option>
+                        <option value="NaoSabe">Não sei informar</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="eating-habits">Quais são seus hábitos alimentares?</label>
+                    <select id="eating-habits" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="Saudavel">Alimentação saudável e balanceada</option>
+                        <option value="PoucoSaudavel">Alimentação pouco saudável</option>
+                        <option value="FastFood">Consumo frequente de fast food</option>
+                        <option value="Vegetariano">Dieta vegetariana/vegana</option>
+                        <option value="Restritivo">Dieta with restrições alimentares</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="drugs-alcohol"> Qual a sua identidade de gênero?</label>
+                    <select id="drugs-alcohol" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="Nunca"> Feminino</option>
+                        <option value="Raramente"> Masculino</option>
+                        <option value="Ocasionalmente">Não-binário</option>
+                        <option value="Frequentemente">Trangênero</option>
+                        <option value="PrefiroNaoResponder">Prefiro não responder</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="personal-use">Você usa drogas ilícitas ou álcool?</label>
+                    <select id="personal-use" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="NuncaUsei">Nunca usei</option>
+                        <option value="JaUsei">Já usei, mas não uso mais</option>
+                        <option value="UsoOcasional">Uso ocasionalmente</option>
+                        <option value="UsoFrequente">Uso frequentemente</option>
+                        <option value="PrefiroNaoResponder">Prefiro não responder</option>
+                    </select>
+                </div>
+                
+                <!-- NOVOS CAMPOS: FACULDADE E FELICIDADE -->
+                <div class="form-group">
+                    <label for="college-plans">Você pretende fazer faculdade?</label>
+                    <select id="college-plans" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="SimComCertexa">Sim, com certeza</option>
+                        <option value="SimProvavelmente">Sim, provavelmente</option>
+                        <option value="NaoSeiAinda">Não sei ainda</option>
+                        <option value="ProvavelmenteNao">Provavelmente não</option>
+                        <option value="DefinitivamenteNao">Definitivamente não</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="happiness">Em uma escala de 1 a 5, o quão feliz você se considera?</label>
+                    <select id="happiness" required>
+                        <option value="">Selecione uma opção</option>
+                        <option value="1">1 - Muito infeliz</option>
+                        <option value="2">2 - Infeliz</option>
+                        <option value="3">3 - Neutro</option>
+                        <option value="4">4 - Feliz</option>
+                        <option value="5">5 - Muito feliz</option>
+                    </select>
+                </div>
+                
+                <button type="submit">Enviar Declaração</button>
+            </form>
+        </div>
+        
+        <div class="card">
+            <h2 class="card-title">Dados Estatísticos</h2>
+            
+            <div class="class-selector">
+                <button class="class-btn active" data-class="all">Toda a Escola</button>
+                
+                <div class="level-title">6º Ano</div>
+                <button class="class-btn" data-class="6A">6º A</button>
+                <button class="class-btn" data-class="6B">6º B</button>
+                <button class="class-btn" data-class="6C">6º C</button>
+                
+                <div class="level-title">7º Ano</div>
+                <button class="class-btn" data-class="7A">7º A</button>
+                <button class="class-btn" data-class="7B">7º B</button>
+                
+                <div class="level-title">8º Ano</div>
+                <button class="class-btn" data-class="8A">8º A</button>
+                <button class="class-btn" data-class="8B">8º B</button>
+                
+                <div class="level-title">9º Ano</div>
+                <button class="class-btn" data-class="9A">9º A</button>
+                <button class="class-btn" data-class="9B">9º B</button>
+                
+                <div class="level-title">1ª Série EM</div>
+                <button class="class-btn" data-class="1A">1ª A</button>
+                <button class="class-btn" data-class="1B">1ª B</button>
+                <button class="class-btn" data-class="1C">1ª C</button>
+                
+                <div class="level-title">2ª Série EM</div>
+                <button class="class-btn" data-class="2A">2ª A</button>
+                <button class="class-btn" data-class="2B">2ª B</option>
+                <button class="class-btn" data-class="2C">2ª C</button>
+                <button class="class-btn" data-class="2D">2ª D</button>
+                
+                <div class="level-title">3ª Série EM</div>
+                <button class="class-btn" data-class="3A">3ª A</button>
+                <button class="class-btn" data-class="3B">3ª B</button>
+                <button class="class-btn" data-class="3C">3ª C</button>
+            </div>
+            
+            <div class="stats-container">
+                <div>
+                    <h3>Distribuição por Etnia</h3>
+                    <div class="chart-container">
+                        <canvas id="ethnicity-chart"></canvas>
+                    </div>
+                    <div id="no-data-chart" class="empty-data">Nenhuma declaração enviada ainda</div>
+                </div>
+                
+                <div>
+                    <h3>Resumo Estatístico</h3>
+                    <div class="summary-box">
+                        <h4 id="selected-class">Toda a Escola</h4>
+                        <p>Total de declarações: <span id="total-declarations">0</span></p>
+                    </div>
+                    
+                    <div class="summary-box">
+                        <h4>Distribuição</h4>
+                        <div id="ethnicity-breakdown" class="empty-data">Nenhuma declaração enviada ainda</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- NOVOS GRÁFICOS ADICIONADOS -->
+            <div class="additional-charts">
+                <div>
+                    <h3>Distribuição por Idade</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="age-chart"></canvas>
+                    </div>
+                    <div id="no-age-data" class="empty-data">Nenhum dado de idade disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por Renda Familiar</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="income-chart"></canvas>
+                    </div>
+                    <div id="no-income-data" class="empty-data">Nenhum dado de renda disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por Pessoas por Residência</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="household-chart"></canvas>
+                    </div>
+                    <div id="no-household-data" class="empty-data">Nenhum dado de residência disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por Saneamento Básico</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="sanitation-chart"></canvas>
+                    </div>
+                    <div id="no-sanitation-data" class="empty-data">Nenhum dado de saneamento disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por Hábitos Alimentares</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="eating-habits-chart"></canvas>
+                    </div>
+                    <div id="no-eating-habits-data" class="empty-data">Nenhum dado de hábitos alimentares disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por Identidade de gênero</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="drugs-school-chart"></canvas>
+                    </div>
+                    <div id="no-drugs-school-data" class="empty-data">Nenhum dado disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por uso Pessoal de Drogas/Álcool</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="personal-use-chart"></canvas>
+                    </div>
+                    <div id="no-personal-use-data" class="empty-data">Nenhum dado disponível</div>
+                </div>
+                
+                <!-- NOVOS GRÁFICOS: FACULDADE E FELICIDADE -->
+                <div>
+                    <h3> Distribuição por planos para Faculdade</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="college-plans-chart"></canvas>
+                    </div>
+                    <div id="no-college-plans-data" class="empty-data">Nenhum dado sobre faculdade disponível</div>
+                </div>
+                
+                <div>
+                    <h3>Distribuição por nível de Felicidade</h3>
+                    <div class="additional-chart-container">
+                        <canvas id="happiness-chart"></canvas>
+                    </div>
+                    <div id="no-happiness-data" class="empty-data">Nenhum dado sobre felicidade disponível</div>
+                </div>
+            </div>
+            
+            <!-- TABELA DE DADOS NUMÉRICOS -->
+            <button id="toggle-table" class="toggle-table">Mostrar/Ocultar Tabela de Dados</button>
+            
+            <div id="data-table-container" class="data-table-container" style="display: none;">
+                <div class="table-section">
+                    <h3>Distribuição por Etnia</h3>
+                    <table class="data-table" id="ethnicity-table">
+                        <thead>
+                            <tr>
+                                <th>Etnia</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por Idade</h3>
+                    <table class="data-table" id="age-table">
+                        <thead>
+                            <tr>
+                                <th>Faixa Etária</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por Renda Familiar</h3>
+                    <table class="data-table" id="income-table">
+                        <thead>
+                            <tr>
+                                <th>Renda Familiar</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por Pessoas por Residência</h3>
+                    <table class="data-table" id="household-table">
+                        <thead>
+                            <tr>
+                                <th>Pessoas na Residência</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por saneamento Básico</h3>
+                    <table class="data-table" id="sanitation-table">
+                        <thead>
+                            <tr>
+                                <th>Saneamento Básico</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por Hábitos Alimentares</h3>
+                    <table class="data-table" id="eating-habits-table">
+                        <thead>
+                            <tr>
+                                <th>Hábitos Alimentares</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por identidade de gênero</h3>
+                    <table class="data-table" id="drugs-school-table">
+                        <thead>
+                            <tr>
+                                <th>Identidade de gênero</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por uso Pessoal de Drogas/Álcool</h3>
+                    <table class="data-table" id="personal-use-table">
+                        <thead>
+                            <tr>
+                                <th>Uso Pessoal</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3>Distribuição por planos para Faculdade</h3>
+                    <table class="data-table" id="college-plans-table">
+                        <thead>
+                            <tr>
+                                <th>Planos para Faculdade</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="table-section">
+                    <h3> Distribuição por nível de Felicidade</h3>
+                    <table class="data-table" id="happiness-table">
+                        <thead>
+                            <tr>
+                                <th>Nível de Felicidade</th>
+                                <th>Quantidade</th>
+                                <th>Percentual</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Os dados serão preenchidos via JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <footer>
+        <p>Projeto Interdisciplinar de Análise Estatística - Desenvolvido pelos alunos da turma do Ensino Médio 3° Série B  - 2025</p>
+    </footer>
+
+   <script>
+    // Função auto-declarada anônima (IIFE)
+    (function() {
+        // Dados - começando completamente zerados
+        let declarations = JSON.parse(localStorage.getItem('ethnicityDeclarations')) || [];
+        
+        // Cores para as categorias étnicas
+        const ethnicityColors = {
+            'Branco': '#6c5ce7',
+            'Preto': '#2d3436',
+            'Pardo': '#e17055',
+            'Amarelo': '#fdcb6e',
+            'Indigena': '#00b894',
+            'Outro': '#636e72'
+        };
+        
+        // Cores para os novos temas
+        const ageColors = ['#fd79a8', '#74b9ff', '#55efc4', '#fdcb6e'];
+        const incomeColors = ['#ff7675', '#74b9ff', '#55efc4', '#fdcb6e', '#a29bfe', '#dfe6e9'];
+        const householdColors = ['#fd79a8', '#81ecec', '#ffeaa7', '#fab1a0', '#636e72'];
+        const sanitationColors = ['#00b894', '#fdcb6e', '#e17055', '#b2bec3'];
+        const eatingHabitsColors = ['#00b894', '#e17055', '#fdcb6e', '#74b9ff', '#a29bfe'];
+        const drugsSchoolColors = ['#00b894', '#55efc4', '#fdcb6e', '#e17055', '#b2bec3'];
+        const personalUseColors = ['#00b894', '#55efc4', '#fdcb6e', '#e17055', '#b2bec3'];
+        
+        // Cores para os novos campos: faculdade e felicidade
+        const collegeColors = ['#00b894', '#55efc4', '#fdcb6e', '#fab1a0', '#ff7675'];
+        const happinessColors = ['#ff7675', '#fab1a0', '#fdcb6e', '#74b9ff', '#00b894'];
+        
+        // Mapeamento de valores para rótulos legíveis
+        const valueLabels = {
+            // Etnia
+            'Branco': 'Branco(a)',
+            'Preto': 'Preto(a)',
+            'Pardo': 'Pardo(a)',
+            'Amarelo': 'Amarelo(a)',
+            'Indigena': 'Indígena',
+            'Outro': 'Prefiro não declarar / Outro',
+            
+            // Idade
+            '10-12': '10 a 12 anos',
+            '13-15': '13 a 15 anos',
+            '16-18': '16 a 18 anos',
+            '19+': '19 anos ou mais',
+            
+            // Renda
+            'Ate1SM': 'Até 1 salário mínimo',
+            '1a2SM': 'De 1 a 2 salários mínimos',
+            '2a3SM': 'De 2 a 3 salários mínimos',
+            '3a5SM': 'De 3 a 5 salários mínimos',
+            'Acima5SM': 'Acima de 5 salários mínimos',
+            'NaoInformar': 'Prefiro não responder',
+            
+            // Pessoas na residência
+            '1': '1 pessoa',
+            '2': '2 pessoas',
+            '3': '3 pessoas',
+            '4': '4 pessoas',
+            '5ouMais': '5 ou mais pessoas',
+            
+            // Saneamento
+            'Completo': 'Saneamento completo',
+            'Parcial': 'Saneamento parcial',
+            'NaoTem': 'Não tem saneamento',
+            'NaoSabe': 'Não sabe informar',
+            
+            // Hábitos alimentares
+            'Saudavel': 'Alimentação saudável',
+            'PoucoSaudavel': 'Alimentação pouco saudável',
+            'FastFood': 'Consumo frequente de fast food',
+            'Vegetariano': 'Dieta vegetariana/vegana',
+            'Restritivo': 'Dieta com restrições',
+            
+            // Drogas/álcool na escola
+            'Nunca': 'Nunca presenciei',
+            'Raramente': 'Raramente presenciei',
+            'Ocasionalmente': 'Ocasionalmente presencio',
+            'Frequentemente': 'Frequentemente presencio',
+            'PrefiroNaoResponder': 'Prefiro não responder',
+            
+            // Uso pessoal
+            'NuncaUsei': 'Nunca usei',
+            'JaUsei': 'Já usei, mas não uso mais',
+            'UsoOcasional': 'Uso ocasionalmente',
+            'UsoFrequente': 'Uso frequentemente',
+            'PrefiroNaoResponder': 'Prefiro não responder',
+            
+            // Planos para faculdade
+            'SimComCertexa': 'Sim, com certeza',
+            'SimProvavelmente': 'Sim, provavelmente',
+            'NaoSeiAinda': 'Não sei ainda',
+            'ProvavelmenteNao': 'Provavelmente não',
+            'DefinitivamenteNao': 'Definitivamente não',
+            
+            // Felicidade
+            '1': '1 - Muito infeliz',
+            '2': '2 - Infeliz',
+            '3': '3 - Neutro',
+            '4': '4 - Feliz',
+            '5': '5 - Muito feliz'
+        };
+        
+        // Elementos do DOM
+        const form = document.getElementById('declaration-form');
+        const classButtons = document.querySelectorAll('.class-btn');
+        const totalDeclarationsEl = document.getElementById('total-declarations');
+        const selectedClassEl = document.getElementById('selected-class');
+        const ethnicityBreakdownEl = document.getElementById('ethnicity-breakdown');
+        const noDataChartEl = document.getElementById('no-data-chart');
+        const adminPanelEl = document.getElementById('admin-panel');
+        const adminToggleEl = document.getElementById('admin-toggle');
+        const clearButton = document.getElementById('clear-data');
+        const toggleTableButton = document.getElementById('toggle-table');
+        const dataTableContainer = document.getElementById('data-table-container');
+        
+        // Elementos para os novos gráficos
+        const noAgeDataEl = document.getElementById('no-age-data');
+        const noIncomeDataEl = document.getElementById('no-income-data');
+        const noHouseholdDataEl = document.getElementById('no-household-data');
+        const noSanitationDataEl = document.getElementById('no-sanitation-data');
+        const noEatingHabitsDataEl = document.getElementById('no-eating-habits-data');
+        const noDrugsSchoolDataEl = document.getElementById('no-drugs-school-data');
+        const noPersonalUseDataEl = document.getElementById('no-personal-use-data');
+        
+        // Elementos para os novos gráficos: faculdade e felicidade
+        const noCollegePlansDataEl = document.getElementById('no-college-plans-data');
+        const noHappinessDataEl = document.getElementById('no-happiness-data');
+        
+        // Configuração dos gráficos
+        let ethnicityChart = null;
+        let ageChart = null;
+        let incomeChart = null;
+        let householdChart = null;
+        let sanitationChart = null;
+        let eatingHabitsChart = null;
+        let drugsSchoolChart = null;
+        let personalUseChart = null;
+        let collegePlansChart = null;
+        let happinessChart = null;
+        
+        const ethnicityCtx = document.getElementById('ethnicity-chart').getContext('2d');
+        const ageCtx = document.getElementById('age-chart').getContext('2d');
+        const incomeCtx = document.getElementById('income-chart').getContext('2d');
+        const householdCtx = document.getElementById('household-chart').getContext('2d');
+        const sanitationCtx = document.getElementById('sanitation-chart').getContext('2d');
+        const eatingHabitsCtx = document.getElementById('eating-habits-chart').getContext('2d');
+        const drugsSchoolCtx = document.getElementById('drugs-school-chart').getContext('2d');
+        const personalUseCtx = document.getElementById('personal-use-chart').getContext('2d');
+        const collegePlansCtx = document.getElementById('college-plans-chart').getContext('2d');
+        const happinessCtx = document.getElementById('happiness-chart').getContext('2d');
+        
+        // Inicializar os gráficos vazios
+        function initializeEmptyCharts() {
+            // Destruir gráficos existentes
+            if (ethnicityChart) ethnicityChart.destroy();
+            if (ageChart) ageChart.destroy();
+            if (incomeChart) incomeChart.destroy();
+            if (householdChart) householdChart.destroy();
+            if (sanitationChart) sanitationChart.destroy();
+            if (eatingHabitsChart) eatingHabitsChart.destroy();
+            if (drugsSchoolChart) drugsSchoolChart.destroy();
+            if (personalUseChart) personalUseChart.destroy();
+            if (collegePlansChart) collegePlansChart.destroy();
+            if (happinessChart) happinessChart.destroy();
+            
+            // Inicializar gráfico de etnia
+            ethnicityChart = new Chart(ethnicityCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: [],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição Étnica - Escola Inteira'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de idade
+            ageChart = new Chart(ageCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [],
+                        backgroundColor: ageColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição por Idade'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de renda
+            incomeChart = new Chart(incomeCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [],
+                        backgroundColor: incomeColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição por Renda Familiar'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de pessoas na residência
+            householdChart = new Chart(householdCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: householdColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Pessoas por Residência'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de saneamento
+            sanitationChart = new Chart(sanitationCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: sanitationColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Saneamento Básico'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de hábitos alimentares
+            eatingHabitsChart = new Chart(eatingHabitsCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: eatingHabitsColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Hábitos Alimentares'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de drogas/álcool na escola
+            drugsSchoolChart = new Chart(drugsSchoolCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [],
+                        backgroundColor: drugsSchoolColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Presença de Drogas/Álcool na Escola'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de uso pessoal
+            personalUseChart = new Chart(personalUseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: personalUseColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Uso Pessoal de Drogas/Álcool'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de planos para faculdade
+            collegePlansChart = new Chart(collegePlansCtx, {
+                type: 'pie',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        data: [],
+                        backgroundColor: collegeColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Planos para Faculdade'
+                        }
+                    }
+                }
+            });
+            
+            // Inicializar gráfico de felicidade
+            happinessChart = new Chart(happinessCtx, {
+                type: 'bar',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: [],
+                        backgroundColor: happinessColors,
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Nível de Felicidade'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Função para processar os dados
+        function processData(classFilter = 'all') {
+            let filteredData = declarations;
+            
+            if (classFilter !== 'all') {
+                filteredData = declarations.filter(dec => dec.class === classFilter);
+            }
+            
+            // Contadores para etnia
+            const ethnicityCounts = {
+                'Branco': 0,
+                'Preto': 0,
+                'Pardo': 0,
+                'Amarelo': 0,
+                'Indigena': 0,
+                'Outro': 0
+            };
+            
+            // Contadores para os novos campos
+            const ageCounts = {
+                '10-12': 0,
+                '13-15': 0,
+                '16-18': 0,
+                '19+': 0
+            };
+            
+            const incomeCounts = {
+                'Ate1SM': 0,
+                '1a2SM': 0,
+                '2a3SM': 0,
+                '3a5SM': 0,
+                'Acima5SM': 0,
+                'NaoInformar': 0
+            };
+            
+            const householdCounts = {
+                '1': 0,
+                '2': 0,
+                '3': 0,
+                '4': 0,
+                '5ouMais': 0
+            };
+            
+            const sanitationCounts = {
+                'Completo': 0,
+                'Parcial': 0,
+                'NaoTem': 0,
+                'NaoSabe': 0
+            };
+            
+            const eatingHabitsCounts = {
+                'Saudavel': 0,
+                'PoucoSaudavel': 0,
+                'FastFood': 0,
+                'Vegetariano': 0,
+                'Restritivo': 0
+            };
+            
+            const drugsSchoolCounts = {
+                'Nunca': 0,
+                'Raramente': 0,
+                'Ocasionalmente': 0,
+                'Frequentemente': 0,
+                'PrefiroNaoResponder': 0
+            };
+            
+            const personalUseCounts = {
+                'NuncaUsei': 0,
+                'JaUsei': 0,
+                'UsoOcasional': 0,
+                'UsoFrequente': 0,
+                'PrefiroNaoResponder': 0
+            };
+            
+            // Contadores para os novos campos: faculdade e felicidade
+            const collegePlansCounts = {
+                'SimComCertexa': 0,
+                'SimProvavelmente': 0,
+                'NaoSeiAinda': 0,
+                'ProvavelmenteNao': 0,
+                'DefinitivamenteNao': 0
+            };
+            
+            const happinessCounts = {
+                '1': 0,
+                '2': 0,
+                '3': 0,
+                '4': 0,
+                '5': 0
+            };
+            
+            filteredData.forEach(dec => {
+                // Contar etnias
+                if (ethnicityCounts.hasOwnProperty(dec.ethnicity)) {
+                    ethnicityCounts[dec.ethnicity]++;
+                }
+                
+                // Contar idades
+                if (dec.age && ageCounts.hasOwnProperty(dec.age)) {
+                    ageCounts[dec.age]++;
+                }
+                
+                // Contar rendas
+                if (dec.income && incomeCounts.hasOwnProperty(dec.income)) {
+                    incomeCounts[dec.income]++;
+                }
+                
+                // Contar pessoas na residência
+                if (dec.household && householdCounts.hasOwnProperty(dec.household)) {
+                    householdCounts[dec.household]++;
+                }
+                
+                // Contar saneamento
+                if (dec.sanitation && sanitationCounts.hasOwnProperty(dec.sanitation)) {
+                    sanitationCounts[dec.sanitation]++;
+                }
+                
+                // Contar hábitos alimentares
+                if (dec.eatingHabits && eatingHabitsCounts.hasOwnProperty(dec.eatingHabits)) {
+                    eatingHabitsCounts[dec.eatingHabits]++;
+                }
+                
+                // Contar drogas/álcool na escola
+                if (dec.drugsSchool && drugsSchoolCounts.hasOwnProperty(dec.drugsSchool)) {
+                    drugsSchoolCounts[dec.drugsSchool]++;
+                }
+                
+                // Contar uso pessoal
+                if (dec.personalUse && personalUseCounts.hasOwnProperty(dec.personalUse)) {
+                    personalUseCounts[dec.personalUse]++;
+                }
+                
+                // Contar planos para faculdade
+                if (dec.collegePlans && collegePlansCounts.hasOwnProperty(dec.collegePlans)) {
+                    collegePlansCounts[dec.collegePlans]++;
+                }
+                
+                // Contar felicidade
+                if (dec.happiness && happinessCounts.hasOwnProperty(dec.happiness)) {
+                    happinessCounts[dec.happiness]++;
+                }
+            });
+            
+            return {
+                total: filteredData.length,
+                ethnicityCounts: ethnicityCounts,
+                ageCounts: ageCounts,
+                incomeCounts: incomeCounts,
+                householdCounts: householdCounts,
+                sanitationCounts: sanitationCounts,
+                eatingHabitsCounts: eatingHabitsCounts,
+                drugsSchoolCounts: drugsSchoolCounts,
+                personalUseCounts: personalUseCounts,
+                collegePlansCounts: collegePlansCounts,
+                happinessCounts: happinessCounts
+            };
+        }
+        
+        // Função para atualizar a tabela de dados
+        function updateDataTable(data) {
+            // Atualizar tabela de etnia
+            updateSingleTable('ethnicity', data.ethnicityCounts, data.total);
+            
+            // Atualizar tabela de idade
+            updateSingleTable('age', data.ageCounts, data.total);
+            
+            // Atualizar tabela de renda
+            updateSingleTable('income', data.incomeCounts, data.total);
+            
+            // Atualizar tabela de pessoas na residência
+            updateSingleTable('household', data.householdCounts, data.total);
+            
+            // Atualizar tabela de saneamento
+            updateSingleTable('sanitation', data.sanitationCounts, data.total);
+            
+            // Atualizar tabela de hábitos alimentares
+            updateSingleTable('eating-habits', data.eatingHabitsCounts, data.total);
+            
+            // Atualizar tabela de drogas/álcool na escola
+            updateSingleTable('drugs-school', data.drugsSchoolCounts, data.total);
+            
+            // Atualizar tabela de uso pessoal
+            updateSingleTable('personal-use', data.personalUseCounts, data.total);
+            
+            // Atualizar tabela de planos para faculdade
+            updateSingleTable('college-plans', data.collegePlansCounts, data.total);
+            
+            // Atualizar tabela de felicidade
+            updateSingleTable('happiness', data.happinessCounts, data.total);
+        }
+        
+        // Função para atualizar uma tabela específica
+        function updateSingleTable(type, counts, total) {
+            const tableBody = document.getElementById(`${type}-table`).querySelector('tbody');
+            tableBody.innerHTML = '';
+            
+            for (const [key, value] of Object.entries(counts)) {
+                if (value > 0) {
+                    const percentage = ((value / total) * 100).toFixed(1);
+                    const row = document.createElement('tr');
+                    
+                    row.innerHTML = `
+                        <td>${valueLabels[key] || key}</td>
+                        <td>${value}</td>
+                        <td>${percentage}% <span class="percentage">(${value}/${total})</span></td>
+                    `;
+                    
+                    tableBody.appendChild(row);
+                }
+            }
+            
+            // Se não houver dados, mostrar mensagem
+            if (tableBody.children.length === 0) {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td colspan="3" style="text-align: center; font-style: italic; color: #757575;">
+                        Nenhum dado disponível
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            }
+        }
+        
+        // Função para atualizar todos os gráficos
+        function updateAllCharts(data, classFilter) {
+            // Atualizar gráfico de etnia
+            updateEthnicityChart(data, classFilter);
+            
+            // Atualizar gráfico de idade
+            updateAgeChart(data);
+            
+            // Atualizar gráfico de renda
+            updateIncomeChart(data);
+            
+            // Atualizar gráfico de pessoas na residência
+            updateHouseholdChart(data);
+            
+            // Atualizar gráfico de saneamento
+            updateSanitationChart(data);
+            
+            // Atualizar gráfico de hábitos alimentares
+            updateEatingHabitsChart(data);
+            
+            // Atualizar gráfico de drogas/álcool na escola
+            updateDrugsSchoolChart(data);
+            
+            // Atualizar gráfico de uso pessoal
+            updatePersonalUseChart(data);
+            
+            // Atualizar gráfico de planos para faculdade
+            updateCollegePlansChart(data);
+            
+            // Atualizar gráfico de felicidade
+            updateHappinessChart(data);
+            
+            // Atualizar tabela de dados
+            updateDataTable(data);
+            
+            // Atualizar estatísticas textuais
+            totalDeclarationsEl.textContent = data.total;
+            
+            // Atualizar nome da turma selecionada
+            if (classFilter === 'all') {
+                selectedClassEl.textContent = 'Toda a Escola';
+            } else {
+                // Mapear códigos para nomes completos
+                const classNames = {
+                    '6A': '6º Ano A', '6B': '6º Ano B', '6C': '6º Ano C',
+                    '7A': '7º Ano A', '7B': '7º Ano B',
+                    '8A': '8º Ano A', '8B': '8º Ano B',
+                    '9A': '9º Ano A', '9B': '9º Ano B',
+                    '1A': '1ª Série EM A', '1B': '1ª Série EM B', '1C': '1ª Série EM C',
+                    '2A': '2ª Série EM A', '2B': '2ª Série EM B', '2C': '2ª Série EM C', '2D': '2ª Série EM D',
+                    '3A': '3ª Série EM A', '3B': '3ª Série EM B', '3C': '3ª Série EM C'
+                };
+                selectedClassEl.textContent = classNames[classFilter] || `Turma ${classFilter}`;
+            }
+            
+            // Atualizar breakdown de etnia
+            let breakdownHTML = '';
+            for (const [ethnicity, count] of Object.entries(data.ethnicityCounts)) {
+                if (count > 0) {
+                    const percentage = ((count / data.total) * 100).toFixed(1);
+                    breakdownHTML += `<p>${ethnicity}: ${count} (${percentage}%)</p>`;
+                }
+            }
+            
+            if (breakdownHTML === '') {
+                ethnicityBreakdownEl.innerHTML = '<div class="empty-data">Nenhuma declaração para exibir</div>';
+            } else {
+                ethnicityBreakdownEl.innerHTML = breakdownHTML;
+            }
+        }
+        
+        // Funções para atualizar cada gráfico individualmente
+        function updateEthnicityChart(data, classFilter) {
+            const labels = Object.keys(data.ethnicityCounts);
+            const values = Object.values(data.ethnicityCounts);
+            const backgroundColors = labels.map(label => ethnicityColors[label]);
+            
+            if (ethnicityChart) {
+                ethnicityChart.destroy();
+            }
+            
+            // Se não houver dados, mostrar mensagem
+            if (data.total === 0) {
+                document.getElementById('ethnicity-chart').style.display = 'none';
+                noDataChartEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('ethnicity-chart').style.display = 'block';
+                noDataChartEl.style.display = 'none';
+            }
+            
+            ethnicityChart = new Chart(ethnicityCtx, {
+                type: 'pie',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        data: values.filter(val => val > 0),
+                        backgroundColor: backgroundColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'right'
+                        },
+                        title: {
+                            display: true,
+                            text: `Distribuição Étnica - ${classFilter === 'all' ? 'Escola Inteira' : 'Turma ' + classFilter}`
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateAgeChart(data) {
+            const labels = ['10-12 anos', '13-15 anos', '16-18 anos', '19+ anos'];
+            const values = Object.values(data.ageCounts);
+            
+            if (ageChart) {
+                ageChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('age-chart').style.display = 'none';
+                noAgeDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('age-chart').style.display = 'block';
+                noAgeDataEl.style.display = 'none';
+            }
+            
+            ageChart = new Chart(ageCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: values.filter(val => val > 0),
+                        backgroundColor: ageColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição por Idade'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateIncomeChart(data) {
+            const labels = ['Até 1 SM', '1 a 2 SM', '2 a 3 SM', '3 a 5 SM', 'Acima de 5 SM', 'Prefiro não responder'];
+            const values = Object.values(data.incomeCounts);
+            
+            if (incomeChart) {
+                incomeChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('income-chart').style.display = 'none';
+                noIncomeDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('income-chart').style.display = 'block';
+                noIncomeDataEl.style.display = 'none';
+            }
+            
+            incomeChart = new Chart(incomeCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: values.filter(val => val > 0),
+                        backgroundColor: incomeColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Distribuição por Renda Familiar'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateHouseholdChart(data) {
+            const labels = ['1 pessoa', '2 pessoas', '3 pessoas', '4 pessoas', '5 ou mais'];
+            const values = Object.values(data.householdCounts);
+            
+            if (householdChart) {
+                householdChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('household-chart').style.display = 'none';
+                noHouseholdDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('household-chart').style.display = 'block';
+                noHouseholdDataEl.style.display = 'none';
+            }
+            
+            householdChart = new Chart(householdCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        data: values.filter(val => val > 0),
+                        backgroundColor: householdColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Pessoas por Residência'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateSanitationChart(data) {
+            const labels = ['Completo', 'Parcial', 'Não tem', 'Não sabe'];
+            const values = Object.values(data.sanitationCounts);
+            
+            if (sanitationChart) {
+                sanitationChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('sanitation-chart').style.display = 'none';
+                noSanitationDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('sanitation-chart').style.display = 'block';
+                noSanitationDataEl.style.display = 'none';
+            }
+            
+            sanitationChart = new Chart(sanitationCtx, {
+                type: 'pie',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        data: values.filter(val => val > 0),
+                        backgroundColor: sanitationColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Saneamento Básico'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateEatingHabitsChart(data) {
+            const labels = ['Saudável', 'Pouco saudável', 'Fast food', 'Vegetariano', 'Restritivo'];
+            const values = Object.values(data.eatingHabitsCounts);
+            
+            if (eatingHabitsChart) {
+                eatingHabitsChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('eating-habits-chart').style.display = 'none';
+                noEatingHabitsDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('eating-habits-chart').style.display = 'block';
+                noEatingHabitsDataEl.style.display = 'none';
+            }
+            
+            eatingHabitsChart = new Chart(eatingHabitsCtx, {
+                type: 'pie',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        data: values.filter(val => val > 0),
+                        backgroundColor: eatingHabitsColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Hábitos Alimentares'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateDrugsSchoolChart(data) {
+            const labels = ['Feminino', 'Masculino', 'Não-binário', 'Transgênero', 'Prefiro não responder'];
+            const values = Object.values(data.drugsSchoolCounts);
+            
+            if (drugsSchoolChart) {
+                drugsSchoolChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('drugs-school-chart').style.display = 'none';
+                noDrugsSchoolDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('drugs-school-chart').style.display = 'block';
+                noDrugsSchoolDataEl.style.display = 'none';
+            }
+            
+            drugsSchoolChart = new Chart(drugsSchoolCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: values.filter(val => val > 0),
+                        backgroundColor: drugsSchoolColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Presença de Drogas/Álcool na Escola'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updatePersonalUseChart(data) {
+            const labels = ['Nunca usei', 'Já usei', 'Uso ocasional', 'Uso frequente', 'Prefiro não responder'];
+            const values = Object.values(data.personalUseCounts);
+            
+            if (personalUseChart) {
+                personalUseChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('personal-use-chart').style.display = 'none';
+                noPersonalUseDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('personal-use-chart').style.display = 'block';
+                noPersonalUseDataEl.style.display = 'none';
+            }
+            
+            personalUseChart = new Chart(personalUseCtx, {
+                type: 'doughnut',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        data: values.filter(val => val > 0),
+                        backgroundColor: personalUseColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Uso Pessoal de Drogas/Álcool'
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Funções para os novos gráficos: faculdade e felicidade
+        function updateCollegePlansChart(data) {
+            const labels = ['Sim, com certeza', 'Sim, provavelmente', 'Não sei ainda', 'Provavelmente não', 'Definitivamente não'];
+            const values = Object.values(data.collegePlansCounts);
+            
+            if (collegePlansChart) {
+                collegePlansChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('college-plans-chart').style.display = 'none';
+                noCollegePlansDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('college-plans-chart').style.display = 'block';
+                noCollegePlansDataEl.style.display = 'none';
+            }
+            
+            collegePlansChart = new Chart(collegePlansCtx, {
+                type: 'pie',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        data: values.filter(val => val > 0),
+                        backgroundColor: collegeColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        title: {
+                            display: true,
+                            text: 'Planos para Faculdade'
+                        }
+                    }
+                }
+            });
+        }
+        
+        function updateHappinessChart(data) {
+            const labels = ['1 - Muito infeliz', '2 - Infeliz', '3 - Neutro', '4 - Feliz', '5 - Muito feliz'];
+            const values = Object.values(data.happinessCounts);
+            
+            if (happinessChart) {
+                happinessChart.destroy();
+            }
+            
+            if (data.total === 0 || values.every(v => v === 0)) {
+                document.getElementById('happiness-chart').style.display = 'none';
+                noHappinessDataEl.style.display = 'block';
+                return;
+            } else {
+                document.getElementById('happiness-chart').style.display = 'block';
+                noHappinessDataEl.style.display = 'none';
+            }
+            
+            happinessChart = new Chart(happinessCtx, {
+                type: 'bar',
+                data: {
+                    labels: labels.filter((label, index) => values[index] > 0),
+                    datasets: [{
+                        label: 'Quantidade',
+                        data: values.filter(val => val > 0),
+                        backgroundColor: happinessColors.filter((color, index) => values[index] > 0),
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        title: {
+                            display: true,
+                            text: 'Nível de Felicidade'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Inicializar com dados da escola inteira
+        initializeEmptyCharts();
+        const initialData = processData();
+        updateAllCharts(initialData, 'all');
+        
+        // Event Listeners
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const studentClass = document.getElementById('student-class').value;
+            const ethnicity = document.getElementById('ethnicity').value;
+            const age = document.getElementById('age').value;
+            const income = document.getElementById('family-income').value;
+            const household = document.getElementById('household-members').value;
+            const sanitation = document.getElementById('basic-sanitation').value;
+            const eatingHabits = document.getElementById('eating-habits').value;
+            const drugsSchool = document.getElementById('drugs-alcohol').value;
+            const personalUse = document.getElementById('personal-use').value;
+            const collegePlans = document.getElementById('college-plans').value;
+            const happiness = document.getElementById('happiness').value;
+            
+            // Adicionar nova declaração
+            declarations.push({
+                class: studentClass,
+                ethnicity: ethnicity,
+                age: age,
+                income: income,
+                household: household,
+                sanitation: sanitation,
+                eatingHabits: eatingHabits,
+                drugsSchool: drugsSchool,
+                personalUse: personalUse,
+                collegePlans: collegePlans,
+                happiness: happiness
+            });
+            
+            // Salvar no localStorage
+            localStorage.setItem('ethnicityDeclarations', JSON.stringify(declarations));
+            
+            // Atualizar visualização
+            const currentClass = document.querySelector('.class-btn.active').dataset.class;
+            const newData = processData(currentClass);
+            updateAllCharts(newData, currentClass);
+            
+            // Resetar formulário
+            form.reset();
+            
+            alert('Auto declaração registrada com sucesso!');
+        });
+        
+        // Event listeners para os botões de turma
+        classButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                // Remover classe active de todos os botões
+                classButtons.forEach(btn => btn.classList.remove('active'));
+                
+                // Adicionar classe active ao botão clicado
+                this.classList.add('active');
+                
+                // Obter a turma selecionada
+                const selectedClass = this.dataset.class;
+                
+                // Processar e exibir os dados
+                const data = processData(selectedClass);
+                updateAllCharts(data, selectedClass);
+            });
+        });
+        
+        // Event listener para o botão de toggle do admin
+        adminToggleEl.addEventListener('click', function() {
+            const password = prompt('Digite a senha de administração:');
+            // Senha simples para demonstração - em produção use algo mais seguro
+            if (password === 'admin123') {
+                adminPanelEl.style.display = adminPanelEl.style.display === 'block' ? 'none' : 'block';
+            } else {
+                alert('Senha incorreta!');
+            }
+        });
+        
+        // Event listener para o botão de limpar dados
+        clearButton.addEventListener('click', function() {
+            if (confirm('Tem certeza que deseja ZERAR TODOS OS DADOS? Esta ação não pode ser desfeita e todos os registros serão perdidos.')) {
+                localStorage.removeItem('ethnicityDeclarations');
+                declarations = [];
+                alert('Dados zerados com sucesso! A página será recarregada.');
+                location.reload();
+            }
+        });
+        
+        // Event listener para o botão de mostrar/ocultar tabela
+        toggleTableButton.addEventListener('click', function() {
+            if (dataTableContainer.style.display === 'none') {
+                dataTableContainer.style.display = 'block';
+                this.textContent = 'Ocultar Tabela de Dados';
+            } else {
+                dataTableContainer.style.display = 'none';
+                this.textContent = 'Mostrar Tabela de Dados';
+            }
+        });
+        
+        // Função para administradores (acesso pelo console)
+        window.clearEthnicityData = function() {
+            if (confirm('Tem certeza que deseja limpar todos os dados? Esta ação não pode ser desfeita.')) {
+                localStorage.removeItem('ethnicityDeclarations');
+                declarations = [];
+                alert('Dados limpos com sucesso! A página será recarregada.');
+                location.reload();
+            }
+        };
+    })();
+</script>
+</body>
+</html>
